@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -10,6 +11,29 @@ public static class AudioService
     private static readonly bool IsWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
     private static readonly bool IsMacOS = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
     private static readonly bool IsLinux = RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
+    private static readonly ConcurrentBag<Process> RunningProcesses = new();
+    private static volatile bool _isShuttingDown;
+
+    public static void Cleanup()
+    {
+        _isShuttingDown = true;
+
+        while (RunningProcesses.TryTake(out var process))
+        {
+            try
+            {
+                if (!process.HasExited)
+                {
+                    process.Kill();
+                }
+                process.Dispose();
+            }
+            catch
+            {
+                // Ignore cleanup errors
+            }
+        }
+    }
 
     public static void PlayClick()
     {
@@ -28,6 +52,8 @@ public static class AudioService
 
     private static void PlayTone(int frequency, int durationMs)
     {
+        if (_isShuttingDown) return;
+
         try
         {
             if (IsWindows)
@@ -47,6 +73,8 @@ public static class AudioService
 
     private static void PlayToneWithAfplay(int frequency, int durationMs)
     {
+        if (_isShuttingDown) return;
+
         var tempFile = Path.Combine(Path.GetTempPath(), $"tone_{frequency}_{durationMs}.wav");
 
         try
@@ -60,7 +88,7 @@ public static class AudioService
             var player = IsMacOS ? "afplay" : "aplay";
             var args = IsMacOS ? tempFile : $"-q {tempFile}";
 
-            using var process = new Process
+            var process = new Process
             {
                 StartInfo = new ProcessStartInfo
                 {
@@ -72,8 +100,16 @@ public static class AudioService
                     RedirectStandardError = true
                 }
             };
+
+            RunningProcesses.Add(process);
             process.Start();
             process.WaitForExit(durationMs + 500);
+
+            // Clean up completed process
+            if (process.HasExited)
+            {
+                process.Dispose();
+            }
         }
         catch
         {
