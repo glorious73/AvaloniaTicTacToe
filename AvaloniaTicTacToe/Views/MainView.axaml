@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:AvaloniaTicTacToe.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="600"
+             x:Class="AvaloniaTicTacToe.Views.MainView"
+             x:DataType="vm:MainViewModel">
+  <Design.DataContext>
+    <vm:MainViewModel />
+  </Design.DataContext>
+
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <LinearGradientBrush x:Key="BackgroundGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#E8F5E9" Offset="0"/>
+            <GradientStop Color="#B2EBF2" Offset="0.5"/>
+            <GradientStop Color="#E1BEE7" Offset="1"/>
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="BoardBackground" Color="#60FFFFFF"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <LinearGradientBrush x:Key="BackgroundGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#1A237E" Offset="0"/>
+            <GradientStop Color="#311B92" Offset="0.5"/>
+            <GradientStop Color="#0D47A1" Offset="1"/>
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="BoardBackground" Color="#40000000"/>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="Button.cell">
+      <Setter Property="Width" Value="80"/>
+      <Setter Property="Height" Value="80"/>
+      <Setter Property="FontSize" Value="36"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="4"/>
+      <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+
+    <!-- Game board styling -->
+    <Style Selector="Border.board">
+      <Setter Property="Background" Value="{DynamicResource BoardBackground}"/>
+      <Setter Property="BoxShadow" Value="0 4 12 2 #30000000"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Border Background="{DynamicResource BackgroundGradient}">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" Margin="16">
+
+        <!-- Header with title and theme toggle -->
+        <Grid ColumnDefinitions="*,Auto,*">
+          <TextBlock Grid.Column="1" Text="Tic Tac Toe" FontSize="28" FontWeight="Bold"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Button Grid.Column="2" Content="{Binding ThemeIcon}" Command="{Binding ToggleThemeCommand}"
+                  HorizontalAlignment="Right" Padding="12,8" FontSize="18" CornerRadius="20"/>
+        </Grid>
+
+        <!-- Status message -->
+        <TextBlock Text="{Binding StatusMessage}" FontSize="18" HorizontalAlignment="Center" Margin="0,8"
+                   FontWeight="SemiBold"/>
+
+        <!-- Game board with fixed-size cells -->
+        <Border Classes="board" HorizontalAlignment="Center" CornerRadius="16" Padding="12">
+          <UniformGrid Rows="3" Columns="3">
+            <Button Classes="cell" Content="{Binding Board[0]}" Command="{Binding CellClickCommand}" CommandParameter="0"/>
+            <Button Classes="cell" Content="{Binding Board[1]}" Command="{Binding CellClickCommand}" CommandParameter="1"/>
+            <Button Classes="cell" Content="{Binding Board[2]}" Command="{Binding CellClickCommand}" CommandParameter="2"/>
+            <Button Classes="cell" Content="{Binding Board[3]}" Command="{Binding CellClickCommand}" CommandParameter="3"/>
+            <Button Classes="cell" Content="{Binding Board[4]}" Command="{Binding CellClickCommand}" CommandParameter="4"/>
+            <Button Classes="cell" Content="{Binding Board[5]}" Command="{Binding CellClickCommand}" CommandParameter="5"/>
+            <Button Classes="cell" Content="{Binding Board[6]}" Command="{Binding CellClickCommand}" CommandParameter="6"/>
+            <Button Classes="cell" Content="{Binding Board[7]}" Command="{Binding CellClickCommand}" CommandParameter="7"/>
+            <Button Classes="cell" Content="{Binding Board[8]}" Command="{Binding CellClickCommand}" CommandParameter="8"/>
+          </UniformGrid>
+        </Border>
+
+        <!-- Reset button -->
+        <Button Content="Reset Game" Command="{Binding ResetGameCommand}"
+                HorizontalAlignment="Center" Padding="24,12" FontSize="16" CornerRadius="20"/>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>
