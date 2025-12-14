@@ -1,8 +1,10 @@
-﻿using System.Collections.ObjectModel;
+﻿using System;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using AvaloniaTicTacToe.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,6 +13,8 @@ namespace AvaloniaTicTacToe.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
+    private const int TurnTimeSeconds = 15;
+
     private static readonly int[][] WinningCombinations =
     [
         [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
@@ -18,17 +22,66 @@ public partial class MainViewModel : ViewModelBase
         [0, 4, 8], [2, 4, 6]             // Diagonals
     ];
 
+    private static readonly Random Random = new();
+    private readonly DispatcherTimer _turnTimer;
+
     [ObservableProperty] private string _statusMessage = "Player X's turn";
     [ObservableProperty] private bool _isGameOver;
     [ObservableProperty] private bool _isDarkTheme;
     [ObservableProperty] private string _themeIcon = "☀️";
     [ObservableProperty] private string _currentPlayerSymbol = "X";
     [ObservableProperty] private bool _hasWinner;
+    [ObservableProperty] private int _timeRemaining = TurnTimeSeconds;
+    [ObservableProperty] private bool _isTimerWarning;
 
     private bool _isXTurn = true;
 
     public ObservableCollection<string> Board { get; } = new(Enumerable.Repeat(string.Empty, 9));
     public ObservableCollection<bool> WinningCells { get; } = new(Enumerable.Repeat(false, 9));
+
+    public MainViewModel()
+    {
+        _turnTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+        _turnTimer.Tick += OnTimerTick;
+        _turnTimer.Start();
+    }
+
+    private void OnTimerTick(object? sender, EventArgs e)
+    {
+        if (IsGameOver) return;
+
+        TimeRemaining--;
+        IsTimerWarning = TimeRemaining <= 5;
+
+        if (TimeRemaining <= 0)
+        {
+            MakeRandomMove();
+        }
+    }
+
+    private void MakeRandomMove()
+    {
+        var emptyCells = Board
+            .Select((value, index) => new { value, index })
+            .Where(x => string.IsNullOrEmpty(x.value))
+            .Select(x => x.index)
+            .ToList();
+
+        if (emptyCells.Count > 0)
+        {
+            var randomIndex = emptyCells[Random.Next(emptyCells.Count)];
+            CellClick(randomIndex.ToString());
+        }
+    }
+
+    private void ResetTimer()
+    {
+        TimeRemaining = TurnTimeSeconds;
+        IsTimerWarning = false;
+    }
 
     [RelayCommand]
     private void CellClick(string parameter)
@@ -61,6 +114,7 @@ public partial class MainViewModel : ViewModelBase
         _isXTurn = !_isXTurn;
         CurrentPlayerSymbol = _isXTurn ? "X" : "O";
         StatusMessage = $"Player {CurrentPlayerSymbol}'s turn";
+        ResetTimer();
     }
 
     [RelayCommand]
@@ -77,6 +131,7 @@ public partial class MainViewModel : ViewModelBase
         StatusMessage = "Player X's turn";
         IsGameOver = false;
         HasWinner = false;
+        ResetTimer();
     }
 
     [RelayCommand]

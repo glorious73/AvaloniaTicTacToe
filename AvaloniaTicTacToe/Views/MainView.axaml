@@ -40,6 +40,32 @@
       <Setter Property="Background" Value="{DynamicResource BoardBackground}"/>
       <Setter Property="BoxShadow" Value="0 4 12 2 #30000000"/>
     </Style>
+
+    <!-- Timer styling -->
+    <Style Selector="Border.timer">
+      <Setter Property="Background" Value="#304CAF50"/>
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="CornerRadius" Value="20"/>
+    </Style>
+    <Style Selector="Border.timer-warning">
+      <Setter Property="Background" Value="#40F44336"/>
+      <Style.Animations>
+        <Animation Duration="0:0:0.5" IterationCount="Infinite" PlaybackDirection="Alternate">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0.7"/>
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="1"/>
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="TextBlock.timer-text">
+      <Setter Property="Foreground" Value="#4CAF50"/>
+    </Style>
+    <Style Selector="TextBlock.timer-warning-text">
+      <Setter Property="Foreground" Value="#F44336"/>
+    </Style>
   </UserControl.Styles>
 
   <Border Background="{DynamicResource BackgroundGradient}">
@@ -54,9 +80,36 @@
                   HorizontalAlignment="Right" Padding="12,8" FontSize="18" CornerRadius="20"/>
         </Grid>
 
-        <!-- Status message -->
-        <TextBlock Text="{Binding StatusMessage}" FontSize="18" HorizontalAlignment="Center" Margin="0,8"
-                   FontWeight="SemiBold"/>
+        <!-- Status message and timer -->
+        <StackPanel HorizontalAlignment="Center" Spacing="8">
+          <TextBlock Text="{Binding StatusMessage}" FontSize="18" HorizontalAlignment="Center"
+                     FontWeight="SemiBold"/>
+
+          <!-- Timer display (hidden when game is over) -->
+          <Border HorizontalAlignment="Center" IsVisible="{Binding !IsGameOver}">
+            <Panel>
+              <!-- Normal timer -->
+              <Border Classes="timer" IsVisible="{Binding !IsTimerWarning}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Time:" FontSize="16" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding TimeRemaining}" FontSize="20" FontWeight="Bold"
+                             Classes="timer-text" VerticalAlignment="Center"/>
+                  <TextBlock Text="s" FontSize="16" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+
+              <!-- Warning timer (last 5 seconds) -->
+              <Border Classes="timer-warning" IsVisible="{Binding IsTimerWarning}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Time:" FontSize="16" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding TimeRemaining}" FontSize="20" FontWeight="Bold"
+                             Classes="timer-warning-text" VerticalAlignment="Center"/>
+                  <TextBlock Text="s" FontSize="16" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+            </Panel>
+          </Border>
+        </StackPanel>
 
         <!-- Game board with fixed-size cells -->
         <Border Classes="board" HorizontalAlignment="Center" CornerRadius="16" Padding="4">
