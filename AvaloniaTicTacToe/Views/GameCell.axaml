@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="using:AvaloniaTicTacToe.Converters"
+             mc:Ignorable="d" d:DesignWidth="80" d:DesignHeight="80"
+             x:Class="AvaloniaTicTacToe.Views.GameCell"
+             x:Name="Root">
+
+  <UserControl.Resources>
+    <converters:SymbolToColorConverter x:Key="SymbolToColor"/>
+    <converters:WinningCellBackgroundConverter x:Key="WinningBackground"/>
+    <converters:IsEmptyConverter x:Key="IsEmpty"/>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- Fade-in animation for placed symbols -->
+    <Style Selector="TextBlock.symbol">
+      <Style.Animations>
+        <Animation Duration="0:0:0.2" FillMode="Forward">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="ScaleTransform.ScaleX" Value="0.5"/>
+            <Setter Property="ScaleTransform.ScaleY" Value="0.5"/>
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="ScaleTransform.ScaleX" Value="1"/>
+            <Setter Property="ScaleTransform.ScaleY" Value="1"/>
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+
+    <!-- Ghost text style (hover effect) -->
+    <Style Selector="TextBlock.ghost">
+      <Setter Property="Opacity" Value="0"/>
+    </Style>
+    <Style Selector="Button:pointerover TextBlock.ghost">
+      <Setter Property="Opacity" Value="0.3"/>
+    </Style>
+
+    <!-- Winning cell pulse animation -->
+    <Style Selector="Border.winning">
+      <Style.Animations>
+        <Animation Duration="0:0:0.6" IterationCount="Infinite" PlaybackDirection="Alternate">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0.3"/>
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="0.7"/>
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </UserControl.Styles>
+
+  <Button Width="80" Height="80" Margin="4" CornerRadius="8" Padding="0"
+          Command="{Binding #Root.Command}"
+          CommandParameter="{Binding #Root.CommandParameter}"
+          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+    <Panel>
+      <!-- Winning highlight background -->
+      <Border Classes="winning" CornerRadius="6"
+              IsVisible="{Binding #Root.IsWinningCell}"
+              Background="#4CAF50"/>
+
+      <!-- Ghost symbol (shown on hover for empty cells) -->
+      <TextBlock Classes="ghost"
+                 Text="{Binding #Root.CurrentPlayer}"
+                 IsVisible="{Binding #Root.CellValue, Converter={StaticResource IsEmpty}}"
+                 Foreground="{Binding #Root.CurrentPlayer, Converter={StaticResource SymbolToColor}}"
+                 FontSize="36" FontWeight="Bold"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+      <!-- Actual symbol -->
+      <TextBlock Classes="symbol"
+                 Text="{Binding #Root.CellValue}"
+                 Foreground="{Binding #Root.CellValue, Converter={StaticResource SymbolToColor}}"
+                 FontSize="36" FontWeight="Bold"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                 RenderTransformOrigin="0.5,0.5">
+        <TextBlock.RenderTransform>
+          <ScaleTransform/>
+        </TextBlock.RenderTransform>
+      </TextBlock>
+    </Panel>
+  </Button>
+</UserControl>

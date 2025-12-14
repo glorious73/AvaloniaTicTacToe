@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:AvaloniaTicTacToe.ViewModels"
+             xmlns:views="using:AvaloniaTicTacToe.Views"
              mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="600"
              x:Class="AvaloniaTicTacToe.Views.MainView"
              x:DataType="vm:MainViewModel">
@@ -34,17 +35,6 @@
   </UserControl.Resources>
 
   <UserControl.Styles>
-    <Style Selector="Button.cell">
-      <Setter Property="Width" Value="80"/>
-      <Setter Property="Height" Value="80"/>
-      <Setter Property="FontSize" Value="36"/>
-      <Setter Property="FontWeight" Value="Bold"/>
-      <Setter Property="HorizontalContentAlignment" Value="Center"/>
-      <Setter Property="VerticalContentAlignment" Value="Center"/>
-      <Setter Property="Margin" Value="4"/>
-      <Setter Property="CornerRadius" Value="8"/>
-    </Style>
-
     <!-- Game board styling -->
     <Style Selector="Border.board">
       <Setter Property="Background" Value="{DynamicResource BoardBackground}"/>
@@ -69,17 +59,17 @@
                    FontWeight="SemiBold"/>
 
         <!-- Game board with fixed-size cells -->
-        <Border Classes="board" HorizontalAlignment="Center" CornerRadius="16" Padding="12">
+        <Border Classes="board" HorizontalAlignment="Center" CornerRadius="16" Padding="4">
           <UniformGrid Rows="3" Columns="3">
-            <Button Classes="cell" Content="{Binding Board[0]}" Command="{Binding CellClickCommand}" CommandParameter="0"/>
-            <Button Classes="cell" Content="{Binding Board[1]}" Command="{Binding CellClickCommand}" CommandParameter="1"/>
-            <Button Classes="cell" Content="{Binding Board[2]}" Command="{Binding CellClickCommand}" CommandParameter="2"/>
-            <Button Classes="cell" Content="{Binding Board[3]}" Command="{Binding CellClickCommand}" CommandParameter="3"/>
-            <Button Classes="cell" Content="{Binding Board[4]}" Command="{Binding CellClickCommand}" CommandParameter="4"/>
-            <Button Classes="cell" Content="{Binding Board[5]}" Command="{Binding CellClickCommand}" CommandParameter="5"/>
-            <Button Classes="cell" Content="{Binding Board[6]}" Command="{Binding CellClickCommand}" CommandParameter="6"/>
-            <Button Classes="cell" Content="{Binding Board[7]}" Command="{Binding CellClickCommand}" CommandParameter="7"/>
-            <Button Classes="cell" Content="{Binding Board[8]}" Command="{Binding CellClickCommand}" CommandParameter="8"/>
+            <views:GameCell CellValue="{Binding Board[0]}" CurrentPlayer="{Binding CurrentPlayerSymbol}" IsWinningCell="{Binding WinningCells[0]}" Command="{Binding CellClickCommand}" CommandParameter="0"/>
+            <views:GameCell CellValue="{Binding Board[1]}" CurrentPlayer="{Binding CurrentPlayerSymbol}" IsWinningCell="{Binding WinningCells[1]}" Command="{Binding CellClickCommand}" CommandParameter="1"/>
+            <views:GameCell CellValue="{Binding Board[2]}" CurrentPlayer="{Binding CurrentPlayerSymbol}" IsWinningCell="{Binding WinningCells[2]}" Command="{Binding CellClickCommand}" CommandParameter="2"/>
+            <views:GameCell CellValue="{Binding Board[3]}" CurrentPlayer="{Binding CurrentPlayerSymbol}" IsWinningCell="{Binding WinningCells[3]}" Command="{Binding CellClickCommand}" CommandParameter="3"/>
+            <views:GameCell CellValue="{Binding Board[4]}" CurrentPlayer="{Binding CurrentPlayerSymbol}" IsWinningCell="{Binding WinningCells[4]}" Command="{Binding CellClickCommand}" CommandParameter="4"/>
+            <views:GameCell CellValue="{Binding Board[5]}" CurrentPlayer="{Binding CurrentPlayerSymbol}" IsWinningCell="{Binding WinningCells[5]}" Command="{Binding CellClickCommand}" CommandParameter="5"/>
+            <views:GameCell CellValue="{Binding Board[6]}" CurrentPlayer="{Binding CurrentPlayerSymbol}" IsWinningCell="{Binding WinningCells[6]}" Command="{Binding CellClickCommand}" CommandParameter="6"/>
+            <views:GameCell CellValue="{Binding Board[7]}" CurrentPlayer="{Binding CurrentPlayerSymbol}" IsWinningCell="{Binding WinningCells[7]}" Command="{Binding CellClickCommand}" CommandParameter="7"/>
+            <views:GameCell CellValue="{Binding Board[8]}" CurrentPlayer="{Binding CurrentPlayerSymbol}" IsWinningCell="{Binding WinningCells[8]}" Command="{Binding CellClickCommand}" CommandParameter="8"/>
           </UniformGrid>
         </Border>
 
